@@ -51,5 +51,5 @@ echo.
 echo [2/2] Menjalankan dashboard... Browser akan terbuka otomatis.
 echo       Tutup jendela ini untuk menghentikan dashboard.
 echo.
-%PY% -m streamlit run dashboard_riau.py
+%PY% -m streamlit run dashboard_riau.py --server.headless=false
 pause
