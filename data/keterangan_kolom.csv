@@ -1,0 +1,51 @@
+﻿Kolom;Satuan;Periode;Sumber (tabel dan edisi)
+Kode wilayah BPS;;;Kode wilayah BPS (provinsi 14)
+Kabupaten/Kota;;;
+Jenis;;;BPS
+Ibu kota;;;BPS
+Julukan;;;"Julukan populer; n/a bila tidak ditemukan versi baku"
+Luas wilayah (km²);km²;;BPS Riau, Provinsi Riau Dalam Angka 2025, Tabel 1.1.1
+Penduduk 2020 (jiwa);jiwa;2020;BPS Riau, Provinsi Riau Dalam Angka 2025, Tabel 3.1.1 (Sensus Penduduk 2020)
+Penduduk 2025 (jiwa);jiwa;2025;BPS Riau, Provinsi Riau Dalam Angka 2025, Tabel 3.1.1 · proyeksi dalam ribu jiwa × 1.000
+Laju pertumbuhan penduduk 2020–2025 (%/tahun);%/tahun;2020–2025;BPS Riau, Provinsi Riau Dalam Angka 2025, Tabel 3.1.1
+Kepadatan penduduk 2025 (jiwa/km²);jiwa/km²;2025;BPS Riau, Provinsi Riau Dalam Angka 2025, Tabel 3.1.1, kepadatan 2025
+Jumlah kecamatan;;2025;LPPD Riau 2025, bagian D · Kepmendagri 300.2.2-2138 Tahun 2025
+Jumlah kelurahan;;2025;LPPD Riau 2025, bagian D · Kepmendagri 300.2.2-2138 Tahun 2025
+Jumlah desa;;2025;LPPD Riau 2025, bagian D · Kepmendagri 300.2.2-2138 Tahun 2025
+Desa + kelurahan 2024;;2024;BPS Riau, Provinsi Riau Dalam Angka 2025, Tabel 2.1.2
+Jumlah pulau;pulau;2024;Rumah Data Riau · Jumlah Pulau di Provinsi Riau 2024, produsen BPS Riau
+Tinggi wilayah (mdpl);m;;BPS Riau, Provinsi Riau Dalam Angka 2025, Tabel 1.1.2
+Jarak ke Pekanbaru (km);km;;BPS Riau, Provinsi Riau Dalam Angka 2025, Tabel 1.1.2
+IPM 2020;indeks;2020;BPS, IPM UHH LF SP2020 · Lampiran IPM 2023, Riau Dalam Angka 2025 tabel 4.6.5, tabel IPM BPS Riau 2025
+IPM 2021;indeks;2021;BPS, IPM UHH LF SP2020 · Lampiran IPM 2023, Riau Dalam Angka 2025 tabel 4.6.5, tabel IPM BPS Riau 2025
+IPM 2022;indeks;2022;BPS, IPM UHH LF SP2020 · Lampiran IPM 2023, Riau Dalam Angka 2025 tabel 4.6.5, tabel IPM BPS Riau 2025
+IPM 2023;indeks;2023;BPS, IPM UHH LF SP2020 · Lampiran IPM 2023, Riau Dalam Angka 2025 tabel 4.6.5, tabel IPM BPS Riau 2025
+IPM 2024;indeks;2024;BPS, IPM UHH LF SP2020 · Lampiran IPM 2023, Riau Dalam Angka 2025 tabel 4.6.5, tabel IPM BPS Riau 2025
+IPM 2025;indeks;2025;BPS, IPM UHH LF SP2020 · Lampiran IPM 2023, Riau Dalam Angka 2025 tabel 4.6.5, tabel IPM BPS Riau 2025
+Penduduk miskin Maret 2020 (%);%;Maret 2020;BPS Kota Pekanbaru, Kota Pekanbaru Dalam Angka 2025, Tabel 13.5 (Maret 2020–2024)
+Penduduk miskin Maret 2021 (%);%;Maret 2021;BPS Kota Pekanbaru, Kota Pekanbaru Dalam Angka 2025, Tabel 13.5 (Maret 2020–2024)
+Penduduk miskin Maret 2022 (%);%;Maret 2022;BPS Kota Pekanbaru, Kota Pekanbaru Dalam Angka 2025, Tabel 13.5 (Maret 2020–2024)
+Penduduk miskin Maret 2023 (%);%;Maret 2023;BPS Kota Pekanbaru, Kota Pekanbaru Dalam Angka 2025, Tabel 13.5 (Maret 2020–2024)
+Penduduk miskin Maret 2024 (%);%;Maret 2024;BPS Kota Pekanbaru, Kota Pekanbaru Dalam Angka 2025, Tabel 13.5 (Maret 2020–2024)
+Penduduk miskin 2025 (%);%;2025;BPS Riau · Persentase Penduduk Miskin Menurut Kabupaten/Kota 2025
+PDRB per kapita ADHB 2020 (juta Rp);juta Rp;2020;"BPS Riau, Riau Dalam Angka 2024–2025, Tabel 13.2.5 (PDRB per kapita ADHB; 2024 angka sangat sementara)"
+PDRB per kapita ADHB 2021 (juta Rp);juta Rp;2021;"BPS Riau, Riau Dalam Angka 2024–2025, Tabel 13.2.5 (PDRB per kapita ADHB; 2024 angka sangat sementara)"
+PDRB per kapita ADHB 2022 (juta Rp);juta Rp;2022;"BPS Riau, Riau Dalam Angka 2024–2025, Tabel 13.2.5 (PDRB per kapita ADHB; 2024 angka sangat sementara)"
+PDRB per kapita ADHB 2023 (juta Rp);juta Rp;2023;"BPS Riau, Riau Dalam Angka 2024–2025, Tabel 13.2.5 (PDRB per kapita ADHB; 2024 angka sangat sementara)"
+PDRB per kapita ADHB 2024 (juta Rp);juta Rp;2024;"BPS Riau, Riau Dalam Angka 2024–2025, Tabel 13.2.5 (PDRB per kapita ADHB; 2024 angka sangat sementara)"
+Pertumbuhan PDRB ADHK 2024 (%);%;2024;BPS Riau, Provinsi Riau Dalam Angka 2025, Tabel 13.2.4 (pertumbuhan PDRB ADHK 2024, angka sangat sementara)
+Tingkat pengangguran terbuka Agustus 2024 (%);%;Agustus 2024;BPS Riau, Provinsi Riau Dalam Angka 2025, Tabel 3.2.16 (TPT dan TPAK Agustus 2024)
+Tingkat pengangguran terbuka Agustus 2025 (%);%;Agustus 2025;BPS · TPT menurut jenis kelamin dan kabupaten/kota 2025, kolom total
+Sagu rakyat, produksi 2024 (ton);ton;2024;Dinas Perkebunan Riau · Statistik Perkebunan Provinsi Riau 2024, bagian I, produksi rakyat
+Tingkat partisipasi angkatan kerja Agustus 2024 (%);%;Agustus 2024;BPS Riau, Provinsi Riau Dalam Angka 2025, Tabel 3.2.16 (TPT dan TPAK Agustus 2024)
+UMK 2025 (Rp);Rp/bulan;2025;Disnakertrans Riau, Kpts. 3777/XII/2024
+UMK 2026 (Rp);Rp/bulan;2026;Permenaker 18/2026, lampiran hlm. 8 · upah 2026 ke rupiah terdekat. Inhil dan Meranti memakai UMP.
+Kelapa sawit rakyat, luas 2024 (ha);ha;2024;BPS Riau, Provinsi Riau Dalam Angka 2025, Tabel 5.3.1
+Kelapa sawit rakyat, produksi 2024 (ton);ton;2024;BPS Riau, Provinsi Riau Dalam Angka 2025, Tabel 5.3.2 (perkebunan rakyat 2024, data Dinas Perkebunan Riau)
+Kelapa rakyat, luas 2024 (ha);ha;2024;BPS Riau, Provinsi Riau Dalam Angka 2025, Tabel 5.3.1
+Kelapa rakyat, produksi 2024 (ton);ton;2024;BPS Riau, Provinsi Riau Dalam Angka 2025, Tabel 5.3.2 (perkebunan rakyat 2024, data Dinas Perkebunan Riau)
+Karet rakyat, produksi 2024 (ton);ton;2024;BPS Riau, Provinsi Riau Dalam Angka 2025, Tabel 5.3.2 (perkebunan rakyat 2024, data Dinas Perkebunan Riau)
+Padi, luas panen 2024 (ha);ha;2024;BPS Riau, Provinsi Riau Dalam Angka 2025, Tabel 5.1.1 (padi 2024)
+Padi, produksi 2024 (ton GKG);ton GKG;2024;BPS Riau, Provinsi Riau Dalam Angka 2025, Tabel 5.1.1 (padi 2024)
+Lintang ibu kota (perkiraan);derajat;;Perkiraan koordinat, untuk visualisasi
+Bujur ibu kota (perkiraan);derajat;;Perkiraan koordinat, untuk visualisasi

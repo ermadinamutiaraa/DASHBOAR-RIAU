@@ -1,0 +1,570 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#fff;--ink:#172744;--muted:#697788;--border:#e3e8f0;--panel:#f5f8fe;--blue:#3867ef;--track:#e4eafa;--focus:#2656ec}
+*{box-sizing:border-box} html,body{margin:0;padding:0;height:100%;font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);background:transparent;font-size:13px}
+body.dark{--bg:#141f33;--ink:#eef4ff;--muted:#a7b9d1;--border:#304361;--panel:#1d2c44;--blue:#82a6ff;--track:#34435e;--focus:#82a6ff}
+button,select,input{font:inherit}button,select{color:var(--ink)}button,select{border:1px solid var(--border);background:var(--bg);border-radius:7px;min-height:34px}button{cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center;font-weight:650;padding:6px 10px}button:disabled{opacity:.38;cursor:default}button:hover:not(:disabled){border-color:var(--blue)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+select{padding:6px 25px 6px 9px;max-width:100%;cursor:pointer}.shell{height:100%;padding:1px;background:var(--bg);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;padding:13px 16px 12px;gap:10px;border-bottom:1px solid var(--border)}.head{display:flex;gap:11px;align-items:center}.headmark{width:5px;height:33px;border-radius:4px;background:#3867ef}.head h2{font-size:20px;line-height:1.04;letter-spacing:-.6px;margin:0;font-weight:750}.sub{font-size:11px;color:var(--muted);margin-top:5px}.controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}.mode{display:flex;border-radius:8px;background:var(--panel);padding:3px;gap:2px}.mode button{border:none;background:transparent;min-height:28px;font-size:12px;padding:5px 10px}.mode button.on{background:var(--bg);color:var(--blue);box-shadow:0 1px 4px #14224418}.label{font-size:11px;color:var(--muted);display:block;font-weight:650;margin-bottom:3px}.scope{min-width:158px}.group{min-width:122px}.maponly{display:none}
+.content{padding:15px 15px 8px;flex:1;min-height:0}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;height:100%}.card{border:1px solid var(--border);border-radius:10px;min-width:0;padding:12px 12px 8px;position:relative;display:flex;flex-direction:column;overflow:hidden}.card:before{content:"";width:32px;height:3px;left:12px;top:0;position:absolute;border-radius:0 0 4px 4px;background:var(--c)}.card h3{font-size:13px;font-weight:700;letter-spacing:-.12px;line-height:1.25;margin:1px 0 7px;color:var(--ink)}.metricline{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}.metric{font-size:29px;line-height:1;font-weight:780;letter-spacing:-1.5px;color:var(--c);font-variant-numeric:tabular-nums}.metric small{font-size:12px;letter-spacing:0;color:var(--muted);font-weight:600}.delta{font-size:11px;line-height:1.3;font-weight:600;color:var(--muted);white-space:nowrap}.delta.positive{color:#16965b}.delta.negative{color:#d44c50}.chartbox{min-height:145px;flex:1;position:relative;margin:8px -3px 3px}canvas{width:100%;height:100%;display:block;cursor:crosshair;outline:none}.source{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:4px}.tip{pointer-events:none;position:absolute;top:4px;left:15px;background:var(--bg);color:var(--ink);padding:7px 10px;border-radius:6px;border:1px solid var(--border);box-shadow:0 5px 18px #0b214120;z-index:4;font-size:11px;white-space:nowrap;display:none}.tip b{font-size:13px}
+.playfoot{border-top:1px solid var(--border);padding:10px 15px 10px;display:grid;gap:7px}.playrow{display:grid;grid-template-columns:auto minmax(100px,1fr) auto;align-items:center;gap:12px}.actions{display:flex;align-items:center;gap:5px}.play{background:#3867ef;color:white;border-color:#3867ef;min-width:76px;min-height:34px}.play:hover{background:#2552db}.play[aria-label="Putar rentang tahun"]:before{content:"";display:block;width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:8px solid currentColor}.play[aria-label="Jeda pemutaran"]:before{content:"";width:7px;height:10px;border-left:2px solid currentColor;border-right:2px solid currentColor}.step{width:30px;padding:4px;min-height:32px}.yearbadge{font-weight:780;letter-spacing:-.3px;font-size:18px;font-variant-numeric:tabular-nums;color:var(--blue);min-width:46px;text-align:center}
+.seek{display:flex;gap:8px;align-items:center;min-width:0}.seek input{flex:1;min-width:40px;accent-color:#3867ef;cursor:pointer}.seek span{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}.speed select{min-height:30px;padding:4px 18px 4px 8px}
+.range-row{display:grid;grid-template-columns:auto minmax(90px,1fr) auto;gap:10px;align-items:center}.range-caption{font-size:11px;color:var(--muted);white-space:nowrap}.range-year{display:flex;gap:5px;align-items:center;font-size:11px;color:var(--muted)}.range-year select{min-height:28px;padding:3px 6px;font-weight:700;color:var(--ink);min-width:61px}.dual{height:24px;position:relative;display:flex;align-items:center}.range-base{position:absolute;height:5px;background:var(--track);border-radius:8px;left:7px;right:7px}.range-fill{position:absolute;height:5px;background:#86a6ff;border-radius:8px;top:0}.dual input{appearance:none;-webkit-appearance:none;position:absolute;width:100%;height:24px;margin:0;background:transparent;pointer-events:none;outline-offset:1px}.dual input::-webkit-slider-runnable-track{height:5px;background:transparent}.dual input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:18px;height:18px;border:2px solid #3867ef;border-radius:50%;background:var(--bg);pointer-events:auto;cursor:ew-resize;margin-top:-6.5px;box-shadow:0 1px 5px #224dd04a}.dual input::-moz-range-track{background:transparent}.dual input::-moz-range-thumb{width:16px;height:16px;border:2px solid #3867ef;border-radius:50%;background:var(--bg);pointer-events:auto;cursor:ew-resize}
+.foot-notes{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:10px;line-height:1.2}
+.mapview{display:none;grid-template-columns:1.28fr 1fr;gap:12px;height:100%}.map-left,.ranking{border:1px solid var(--border);border-radius:10px;min-height:0;padding:9px 12px;position:relative}.map-left{display:flex;flex-direction:column}.map-title{display:flex;align-items:center;justify-content:space-between;gap:5px;font-weight:700;font-size:13px}.map-title b{font-size:12px;color:var(--blue)}.map-svg{flex:1;min-height:0;width:100%;height:100%;overflow:visible}.region-path{stroke:var(--bg);stroke-width:1.2;cursor:pointer;transition:fill .35s;outline:none}.region-path:hover,.region-path:focus-visible,.region-path.selected{stroke:#F3B82B;stroke-width:2.5}.place-label{pointer-events:none;font-size:9px;fill:var(--ink);font-weight:650;paint-order:stroke;stroke:var(--bg);stroke-width:2px;stroke-linejoin:round}.legend{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-size:10px}.ramp{height:7px;width:90px;border-radius:4px;background:linear-gradient(90deg,#d9e5ff,#86a6ff,#2453cc)}.rank-title{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:13px;font-weight:700;margin-bottom:6px}.rank-title span{color:var(--muted);font-size:10px;font-weight:400}.rank-body{display:flex;flex-direction:column;gap:2px;overflow:auto;max-height:calc(100% - 30px)}.rank-row{display:grid;grid-template-columns:16px minmax(105px,1.2fr) minmax(35px,1fr) 50px;width:100%;min-height:18px;border:0;padding:2px 0;text-align:left;border-radius:4px;font-size:10.5px;gap:5px;justify-content:unset;align-items:center;flex:none}.rank-row:hover,.rank-row.selected{background:var(--panel)}.rank-row .index{color:var(--muted);text-align:center}.rank-row .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.rank-row .bar{height:7px;border-radius:3px;background:var(--track);overflow:hidden}.rank-row i{display:block;height:100%;background:#3867ef;border-radius:3px;transition:width .35s}.rank-row .number{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.empty{padding:25px 8px;color:var(--muted);text-align:center}
+@media(max-width:800px){.top{padding:10px 12px;align-items:flex-start;flex-wrap:wrap}.head h2{font-size:18px}.controls{justify-content:flex-start;gap:5px}.scope{min-width:140px}.group{min-width:105px}.content{padding:9px 10px 6px}.cards{grid-template-columns:repeat(3,minmax(240px,1fr));overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:5px}.card{scroll-snap-align:start;padding:10px}.mapview{grid-template-columns:1fr 1fr;overflow-x:auto;grid-template-columns:minmax(250px,1fr) minmax(255px,1fr)}.playfoot{padding:8px 10px;gap:5px}.playrow{gap:6px}.actions{gap:3px}.step{min-width:24px;width:24px}.play{min-width:55px;font-size:11px}.speed select{min-width:44px}.yearbadge{font-size:16px}.range-row{gap:5px}.range-caption{display:none}.range-year{gap:2px}.foot-notes{font-size:9px}.headmark{height:29px}.metric{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Flat editorial charts, full-width primary view, paired supporting views. */
+/*__FONT__*/
+html,body{font-family:'Plex Riau','Segoe UI',Arial,sans-serif;font-size:14px;}
+:root{--blue:#245de1;--border:#dce4ef;--panel:#f5f8fc;--muted:#647287;}
+.shell{border:0;border-top:2px solid var(--ink);border-radius:0;padding:0;overflow:auto;}
+.top{flex:none;border-bottom:0;padding:16px 0 14px;gap:14px;}
+.headmark,.sub{display:none;}
+.head h2{font-size:26px;font-weight:700;letter-spacing:-.9px;line-height:1.1;}
+.controls{gap:9px;}
+.mode{background:transparent!important;border:0!important;border-radius:0!important;gap:2px!important;padding:0!important;}
+.mode button{border:0!important;background:transparent!important;border-bottom:2px solid transparent!important;border-radius:0!important;padding:9px 12px!important;color:var(--muted)!important;font-size:14px;font-weight:700;white-space:nowrap;}
+.mode button.on{color:var(--blue)!important;border-bottom-color:var(--blue)!important;background:transparent!important;box-shadow:none!important;}
+.label{font-size:11px;font-weight:700;color:var(--muted);}
+select{border-radius:5px;font-size:13px;min-height:36px;}
+.content{padding:8px 0 4px;flex:1;min-height:535px;}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.12fr 1fr;gap:16px 28px;height:100%;overflow:visible;padding:0;}
+.card{border:0;border-top:1px solid var(--border);border-radius:0;padding:12px 0 3px;min-height:0;overflow:visible;}
+.card:first-child{grid-column:1/-1;background:linear-gradient(180deg,var(--panel) 0%,var(--bg) 42%);padding:14px 18px 5px;border-top:0;border-radius:5px;box-shadow:inset 0 1px 0 var(--border);}
+.card:before{display:none;}
+.card h3{font-size:15px;font-weight:700;letter-spacing:-.2px;line-height:1.25;margin:0 0 7px;white-space:normal;color:var(--ink);}
+.card:first-child h3{font-size:17px;}
+.metricline{gap:8px;justify-content:flex-start;align-items:baseline;flex-wrap:wrap;}
+.metric{font-size:34px;color:var(--ink);font-weight:700;line-height:1.05;letter-spacing:-1.5px;}
+.card:first-child .metric{font-size:42px;letter-spacing:-2px;}
+.metric small{font-size:14px;font-weight:400;letter-spacing:0;color:var(--muted);margin-left:3px;}
+.delta{font-size:12px;font-weight:700;white-space:nowrap;background:var(--panel);border-radius:3px;padding:3px 7px;}
+.chartbox{margin:5px 0 0;min-height:110px;}
+.source{font-size:11px;line-height:1.2;padding:5px 0;color:var(--muted);}
+.playfoot{order:0;padding:13px 16px 12px;border:1px solid var(--border);background:var(--panel);gap:9px;border-radius:6px;flex:none;}
+.content{order:1;}
+.playrow{gap:14px;grid-template-columns:auto minmax(0,1fr) auto;}
+.actions{gap:6px;}
+.play{min-width:85px;min-height:38px;border-radius:4px;background:#245de1;border-color:#245de1;font-weight:700;}
+.step{min-height:36px;width:34px;border-radius:4px;}
+.yearbadge{font-size:26px;min-width:65px;letter-spacing:-.8px;}
+.seek{gap:9px;}
+.seek input{accent-color:#245de1;height:16px;min-width:40px;width:100%;margin:0;}
+.seek span{font-size:12px;}
+.range-row{grid-template-columns:auto minmax(80px,1fr) auto auto;gap:12px;}
+.range-year select{font-size:13px;min-height:34px;border-radius:4px;padding:4px 8px;}
+.range-caption{font-size:12px;}
+.range-base{height:7px;left:10px;right:10px;}
+.range-fill{height:7px;background:#79a1ff;}
+.dual input::-webkit-slider-runnable-track{height:7px;}
+.dual input::-webkit-slider-thumb{width:22px;height:22px;margin-top:-7.5px;border:2px solid #245de1;box-shadow:0 1px 4px #224dd030;}
+.dual input::-moz-range-thumb{width:20px;height:20px;}
+.foot-notes{font-size:11px;line-height:1.3;gap:9px;}
+.csv{background:var(--bg);border:1px solid var(--border);font-size:12px;min-height:34px;border-radius:4px;white-space:nowrap;}
+.csv svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;}
+.mapview{grid-template-columns:1.32fr 1fr;gap:24px;}
+.map-left,.ranking{border:0;border-radius:0;border-top:1px solid var(--border);padding:15px 0 10px;}
+.map-title,.rank-title{font-size:16px;line-height:1.3;}
+.map-title b{font-size:22px;font-weight:700;}
+.rank-row{min-height:31px;font-size:13px;grid-template-columns:20px minmax(120px,1.3fr) minmax(40px,1fr) 66px;gap:7px;}
+.rank-row .bar{height:9px;border-radius:2px;}
+.rank-body{gap:3px;}
+.legend{font-size:12px;}
+.place-label{font-size:10px;}
+.ramp{width:110px;height:8px;}
+@media(max-width:1050px){.top{flex-wrap:wrap;align-items:flex-start;}.head h2{font-size:24px;}.controls{justify-content:flex-start;}.metric{font-size:32px;}.card:first-child .metric{font-size:38px;}.rank-row{font-size:12px;grid-template-columns:16px minmax(105px,1fr) minmax(20px,.8fr) 55px;}}
+@media(max-width:650px){.top{padding:12px 0;gap:7px;}.head h2{font-size:22px;}.controls{width:100%;gap:6px;}.controls .mode{width:100%;justify-content:flex-start;}.controls>div:not(.mode){flex:1;min-width:0;}.controls select{width:100%;min-width:0;}.content{min-height:545px;flex:1;}.cards{height:100%;grid-template-columns:repeat(2,minmax(255px,1fr));grid-template-rows:1fr 1fr;overflow-x:auto;gap:12px;scroll-snap-type:x proximity;}.card:first-child{grid-column:1;grid-row:1;padding:10px;}.card:nth-child(2){grid-column:1;grid-row:2;}.card:nth-child(3){grid-column:2;grid-row:2;}.card{scroll-snap-align:start;padding:10px 3px 3px;}.card:first-child .metric{font-size:33px;}.card h3,.card:first-child h3{font-size:14px;}.metric{font-size:29px;}.delta{font-size:11px;}.chartbox{min-height:110px;}.playfoot{padding:10px;gap:6px;}.playrow{grid-template-columns:1fr auto;gap:8px;}.seek{grid-row:2;grid-column:1/-1;}.actions{gap:5px;}.yearbadge{font-size:23px;min-width:55px;}.speed{grid-column:2;grid-row:1;}.range-row{grid-template-columns:auto minmax(40px,1fr) auto;gap:6px;}.csv{grid-column:1/-1;justify-self:end;min-height:26px;padding:3px 8px;}.range-caption{display:none;}.range-year select{min-width:54px;padding:4px;}.foot-notes{font-size:10px;flex-wrap:wrap;}.mapview{overflow-x:auto;grid-template-columns:minmax(290px,1fr) minmax(300px,1fr);gap:15px;}.rank-row{min-height:31px;}}
+
+
+.card .cardtitle{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+.card .cardtitle h3{flex:1;min-width:0;}
+.card .enlarge{font-size:12px;border:1px solid var(--border);min-height:27px;padding:3px 8px;border-radius:4px;color:var(--blue);white-space:nowrap;flex:none;}
+.card .enlarge:hover{background:var(--panel);}
+.card:first-child .enlarge{display:none;}
+.card:first-child .metric{color:var(--c);}
+@media(max-width:650px){
+ .shell{overflow:auto;}
+ .content{min-height:700px;flex:0 0 auto;}
+ .cards{grid-template-columns:1fr;grid-template-rows:repeat(3, minmax(220px,auto));height:auto;overflow:visible;gap:12px;}
+ .card:first-child,.card:nth-child(2),.card:nth-child(3){grid-column:auto;grid-row:auto;}
+ .card{min-height:218px;padding:10px 5px;}
+ .card:first-child{padding:12px 10px;}
+ .card .chartbox{height:145px;min-height:145px;flex:none;}
+ .card .enlarge{display:none;}
+ .mapview{height:700px;grid-template-columns:1fr;grid-template-rows:300px 380px;overflow:visible;gap:14px;}
+ .map-left,.ranking{padding-top:10px;}
+ .rank-row{min-height:23px;font-size:11px;}
+ .rank-body{max-height:none}
+}
+
+/* Coordinated with Clarity's main canvas; the 1+2 sequence remains unchanged. */
+:root{--bg:#fff;--panel:#eff4fe;--border:#dbe4f2;--ink:#162743;--muted:#546b85;--blue:#245cdb;--track:#dbe6fa;--focus:#245cdb}
+body.dark{--bg:#162339;--panel:#20314c;--border:#344864;--ink:#f4f7ff;--muted:#b8c9e3;--blue:#a4baff;--track:#344662}
+.shell{border:1px solid var(--border);border-radius:11px;box-shadow:0 2px 8px #213f7410;padding:0 16px 12px;background:var(--bg)}
+.top{padding:15px 0 12px;border-bottom:1px solid var(--border);margin-bottom:12px;align-items:center}
+.head h2{font-size:25px;letter-spacing:-1.05px;color:var(--ink)}
+.headmark{display:block;width:5px;height:26px;background:var(--blue);border-radius:2px}
+.head{gap:10px}
+.mode{background:var(--panel)!important;border:1px solid var(--border)!important;border-radius:7px!important;padding:3px!important;gap:3px!important}
+.mode button{border:0!important;border-radius:5px!important;padding:8px 11px!important;min-height:32px;font-size:13px!important}
+.mode button.on{background:var(--bg)!important;color:var(--blue)!important;box-shadow:0 1px 4px #213f741b!important}
+select{border-radius:6px;transition:border-color .18s,box-shadow .18s}
+select:focus-visible{box-shadow:0 0 0 3px #3867ef20}
+.playfoot{border:1px solid var(--border);background:linear-gradient(110deg,var(--panel),color-mix(in srgb,var(--blue) 7%,var(--bg)));border-radius:8px;padding:12px 14px 10px;gap:8px}
+.play{background:#2355ce;border-color:#2355ce;border-radius:6px;min-height:38px;box-shadow:0 3px 7px #2355ce25;transition:background .15s,transform .15s}
+.play:hover:not(:disabled){background:#1646bb;transform:translateY(-1px)}
+.play[aria-label="Jeda pemutaran"]{background:#1548b9}
+.yearbadge{color:var(--blue);font-size:27px;letter-spacing:-1.05px}
+.seek input{accent-color:#3065e5}
+.range-fill{background:#729bf4}
+.step,.csv{border-radius:6px;background:var(--bg)}
+.content{padding:12px 0 0;min-height:535px}
+.cards{gap:12px 14px;grid-template-rows:1.14fr 1fr}
+.card,.card:first-child{
+ background:var(--bg);border:1px solid var(--border);border-radius:8px;
+ padding:12px 14px 9px;box-shadow:0 2px 6px #213f7408;min-height:0;position:relative;
+}
+.card:first-child{background:linear-gradient(150deg,color-mix(in srgb,var(--c) 8%,var(--bg)),var(--bg) 56%)}
+.card:before{display:block;width:4px;height:32px;left:0;top:14px;border-radius:0 3px 3px 0;background:var(--c)}
+.card h3{font-size:15px;margin:0 0 7px;color:var(--ink)}
+.card:first-child h3{font-size:17px}
+.metric{color:var(--c);font-size:34px;line-height:1.07}
+.card:first-child .metric{font-size:42px}
+.delta{background:color-mix(in srgb,var(--c) 6%,var(--bg));padding:3px 6px;border-radius:4px}
+.card .enlarge{border-radius:5px;color:var(--blue);background:var(--bg);transition:background .18s}
+.card .enlarge:hover{background:var(--panel)}
+.chartbox{min-height:100px;margin-top:5px}
+.mapview{gap:14px}
+.map-left,.ranking{border:1px solid var(--border);border-radius:8px;padding:13px 13px 10px;background:var(--bg);box-shadow:0 2px 6px #213f740a}
+.map-left{background:linear-gradient(150deg,var(--panel),var(--bg) 65%)}
+.rank-row{transition:background .16s;color:var(--ink)}
+.rank-row:hover{background:var(--panel)}
+.rank-row .bar{border-radius:3px}
+body.dark .delta.positive{color:#79dfab}
+body.dark .delta.negative{color:#ff9c91}
+@media(max-width:1050px){.top{flex-wrap:wrap}.head h2{font-size:23px}.controls{justify-content:flex-start}}
+@media(max-width:650px){
+ .shell{padding:0 9px 10px}
+ .top{padding:11px 0 9px;gap:8px;margin-bottom:9px}
+ .head h2{font-size:22px}.headmark{height:22px}
+ .playfoot{padding:10px 8px;gap:8px}.play{min-width:70px}
+ .content{min-height:700px;flex:0 0 auto}
+ .cards{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(222px,auto));height:auto;gap:10px}
+ .card:first-child,.card:nth-child(2),.card:nth-child(3){grid-column:auto;grid-row:auto;min-height:222px;padding:13px 10px 9px}
+ .card .chartbox{height:145px;min-height:145px}
+ .card:first-child .metric{font-size:34px}.metric{font-size:30px}
+ .mapview{height:700px;grid-template-columns:1fr;grid-template-rows:300px 380px}
+ .map-left,.ranking{padding:9px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+
+/* Keep the same primary-plus-two charts, with more consistent visual rhythm. */
+:root{--panel:#eff4fc;--blue:#2864d6;--border:#dbe5f1}
+body.dark{--panel:#20314c;--blue:#a4baff;--border:#344864}
+.shell{box-shadow:0 2px 5px #172b5410}
+.top{margin-bottom:10px}
+.playfoot{background:linear-gradient(115deg,var(--panel),var(--bg));gap:9px}
+.card:first-child{background:linear-gradient(145deg,color-mix(in srgb,var(--c) 5%,var(--bg)),var(--bg) 56%)}
+.cards{gap:13px 14px}
+.card,.card:first-child{border-radius:9px}
+
+
+/* One viewport, three synchronized charts, and timeline controls below. */
+.shell{padding:0 13px 10px;border-radius:6px;box-shadow:none;overflow:auto}
+.top{padding:8px 0 7px;margin-bottom:3px;gap:8px}
+.headmark{display:none}
+.head h2{font-size:19px;letter-spacing:-.55px}
+.controls{gap:6px}
+.mode button{padding:5px 8px!important;min-height:30px;font-size:12px!important}
+.label{font-size:10px;margin-bottom:2px}
+select{min-height:30px;font-size:12px;padding:4px 21px 4px 7px}
+.content{order:0;flex:1;min-height:0;padding:5px 0 9px}
+.cards{grid-template-columns:1.18fr 1fr 1fr;grid-template-rows:minmax(0,1fr);height:100%;gap:0;overflow:visible}
+.card,.card:first-child{grid-column:auto;grid-row:auto;background:var(--bg);border:none;box-shadow:none;border-radius:0;padding:11px 8px 5px;min-height:0}
+.card:first-child{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 6%,var(--bg)),var(--bg) 60%);border-radius:4px 0 0 4px}
+.card:not(:first-child){border-left:1px solid var(--border);padding-left:12px}
+.card:before{display:none}
+.card h3,.card:first-child h3{font-size:13px;margin:0 0 5px;line-height:1.2;min-height:31px}
+.card .cardtitle{align-items:flex-start;gap:2px}
+.card .enlarge,.card:first-child .enlarge{display:inline-flex;font-size:11px;min-height:23px;padding:2px 6px}
+.metric,.card:first-child .metric{font-size:32px;letter-spacing:-1.4px}
+.metricline{gap:4px;align-items:baseline;min-height:49px;align-content:flex-start}
+.delta{font-size:10px;padding:2px 4px}
+.metric small{font-size:11px}
+.chartbox{min-height:115px;flex:1;margin:4px -3px 0}
+.source{font-size:10px;padding:4px 0 0}
+.cards.focused{grid-template-columns:1fr}
+.cards.focused .card{display:none}
+.cards.focused .card.is-focus{display:flex;background:var(--bg);border:0;padding:11px 16px 5px}
+.cards.focused .card.is-focus h3{min-height:0;font-size:16px}
+.cards.focused .card.is-focus .metricline{min-height:36px}
+.playfoot{order:1;border-radius:5px;padding:7px 9px 6px;gap:4px;background:var(--panel)}
+.play{min-height:31px;min-width:69px;box-shadow:none;font-size:12px}
+.step{min-height:29px;width:29px}
+.yearbadge{font-size:24px}
+.range-row{gap:8px}
+.range-year select{min-height:25px}
+.foot-notes{font-size:10px}
+.mapview{gap:9px;grid-template-columns:1.2fr 1fr}
+.map-left,.ranking{padding:7px 9px;box-shadow:none;border-radius:5px}
+.rank-row{min-height:19px;font-size:11px}
+.rank-body{max-height:calc(100% - 20px)}
+@media(max-width:850px){
+ .top{flex-wrap:wrap}.head h2{font-size:18px}
+ .content{min-height:255px}
+ .cards{grid-template-columns:repeat(3,minmax(235px,1fr));overflow-x:auto;scroll-snap-type:x proximity}
+ .cards.focused{grid-template-columns:1fr;overflow-x:hidden}
+ .card .cardtitle h3{min-height:31px}
+ .mapview{grid-template-columns:minmax(280px,1fr) minmax(290px,1fr);overflow-x:auto;height:255px}
+}
+@media(max-width:650px){
+ .shell{padding:0 8px 8px}
+ .top{gap:7px}.controls .mode{width:auto}
+ .controls>div:not(.mode){flex:1;min-width:100px}
+ .content{min-height:252px;flex:0 0 auto}
+ .cards{grid-template-rows:250px;gap:0;scroll-snap-type:x mandatory}
+ .card,.card:first-child,.card:nth-child(2),.card:nth-child(3){min-height:0;padding:9px 8px;grid-row:auto;grid-column:auto}
+ .card .chartbox{height:145px;min-height:120px;flex:1}
+ .cards.focused .card.is-focus{padding:9px 5px}
+ .mapview{grid-template-rows:250px;grid-template-columns:minmax(265px,1fr) minmax(280px,1fr);height:250px}
+ .playfoot{gap:4px;padding:7px 6px}
+ .rank-row{min-height:19px;font-size:10px}
+}
+
+/* Executive workspace polish: keep full interactive playback and map controls. */
+.shell{border-radius:8px;box-shadow:0 2px 8px #18355c0a}
+.top{padding:13px 2px 10px;gap:10px}
+.head h2{font-size:19px;font-weight:700;letter-spacing:-.42px}
+.card h3,.card:first-child h3{font-size:13px;font-weight:700;letter-spacing:-.15px}
+.card:first-child{background:linear-gradient(155deg,color-mix(in srgb,var(--c) 4%,var(--bg)),var(--bg) 55%)}
+.metric,.card:first-child .metric{font-size:31px;letter-spacing:-1.25px}
+.playfoot{border:1px solid var(--border);background:var(--panel);border-radius:6px;padding:8px 10px 7px}
+.mode{border:1px solid var(--border);border-radius:6px}
+.controls select{border-radius:5px}
+@media(max-width:850px){.top{flex-wrap:wrap}.head h2{font-size:18px}}
+
+[hidden]{display:none!important}
+#scatter{position:relative;height:100%;padding:0 12px;font-size:12px}
+#scatterplot{position:relative;height:calc(100% - 109px);margin:5px 12px 24px 41px;background:linear-gradient(var(--panel),var(--bg));border:1px solid var(--border)}
+#axes,#dots{position:absolute;inset:0}
+.xmark,.ymark{position:absolute;color:var(--muted);font-size:11px}
+.xmark{top:100%;transform:translate(-50%,4px)}
+.ymark{left:0;transform:translate(calc(-100% - 7px),50%)}
+#axes{background-image:linear-gradient(to right,var(--border) 1px,transparent 1px),linear-gradient(to bottom,var(--border) 1px,transparent 1px);background-size:25% 25%}
+.dot{position:absolute;display:block;padding:0;min-height:0;width:15px;height:15px;transform:translate(-50%,50%);background:var(--blue);border:1.6px solid var(--bg);border-radius:50%;box-shadow:0 1px 4px #081d492d;transition:left .35s,bottom .35s}
+.dot.city{background:#009989;border-radius:3px}
+.dot:is(:hover,:focus-visible,.picked){outline:2px solid #f2a71f;outline-offset:2px;z-index:4}
+.leg,.leg span,.relhead{display:flex;align-items:center;gap:6px}
+.leg{gap:18px;color:var(--muted);font-size:11px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.leg span+span i{border-radius:2px;background:#009989}
+.leg b{margin-left:auto;color:var(--ink)}
+.relhead{justify-content:space-between}.relhead strong{font-size:20px;color:var(--blue)}
+#xlab,#readout{text-align:center;font-weight:700;line-height:1.6}
+#readout{color:var(--muted);font-weight:400}
+#emptyplot{position:absolute;top:44%;text-align:center;width:100%;background:var(--bg);padding:5px}
+#rankbody .rank-row.selected{color:var(--blue);background:var(--panel);box-shadow:inset 2px 0 var(--blue)}
+.head h2{font-size:18px}.label{font-size:11px}.source,.delta{font-size:11px}
+.metric,.card:first-child .metric{font-variant-numeric:tabular-nums;letter-spacing:-.8px}
+@media(max-width:700px){.leg{flex-wrap:wrap;gap:5px 10px}.leg b{margin-left:0}#scatter{height:315px}.content:has(#scatter:not([hidden])){min-height:335px}.foot-notes{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.dot{transition:none}}
+@media(max-width:500px){
+ .controls .mode{width:100%;display:grid;grid-template-columns:1fr 1.2fr 1.2fr}
+ .controls select{max-width:none}
+ .cards:not(.focused){grid-template-columns:repeat(3,100%);overflow-x:auto}
+ .cards:not(.focused) .card{scroll-snap-align:start}
+ .content:has(#scatter:not([hidden])){min-height:350px}
+ .dot{height:12px;width:12px}
+ .foot-notes span+span{display:none}
+ .content:has(.cards:not(.focused)[style*="grid"]){min-height:298px;position:relative}
+ .content:has(.cards:not(.focused)[style*="grid"])::after{position:absolute;bottom:0;left:0;right:0;content:"Geser untuk melihat indikator lain  →";display:block;color:var(--muted);text-align:center;font-size:11px;margin:3px}
+ #scatterplot{height:calc(100% - 120px)}
+}
+</style></head><body><main class="shell">
+<header class="top"><div class="head"><div class="headmark"></div><div><h2>Eksplorasi tahunan</h2><div class="sub" id="subtext">Eksplorasi tren tahunan</div></div></div>
+<div class="controls"><div class="mode" aria-label="Jenis visualisasi"><button id="trendTab" class="on" type="button" aria-pressed="true">Tren</button><button id="mapTab" type="button" aria-pressed="false">Peta waktu</button><button type="button" id="plotTab">Hubungan</button></div>
+<div class="trendonly"><label class="label" for="scope">Wilayah</label><select id="scope" class="scope" aria-label="Wilayah tren"></select></div>
+<div class="trendonly" id="groupwrap"><label class="label" for="group">Kelompok indikator</label><select id="group" class="group"><option value="social">Kesejahteraan</option><option value="economy">Ekonomi</option></select></div>
+<div id="pairwrap" hidden><label class="label" for="pair">Sumbu X dan Y</label><select id="pair"><option value="0,1">IPM × Kemiskinan</option><option value="2,0">PDRB/kapita × IPM</option><option value="2,1">PDRB/kapita × Kemiskinan</option><option value="1,0">Kemiskinan × IPM</option><option value="0,2">IPM × PDRB/kapita</option><option value="1,2">Kemiskinan × PDRB/kapita</option></select></div><div class="maponly"><label class="label" for="mapmetric">Indikator peta</label><select id="mapmetric"><option value="0">IPM</option><option value="1">Kemiskinan</option><option value="2">PDRB per kapita</option></select></div></div></header>
+<section class="content" aria-label="Visualisasi data">
+<div id="scatter" hidden>
+<div class="relhead"><b id="ylab"></b><strong id="scatterYear"></strong></div>
+<div id="scatterplot"><div id="axes"></div><div id="dots"></div><span id="emptyplot" hidden>Tidak ada pasangan data tahun ini</span></div>
+<div id="xlab"></div><div id="readout"></div>
+<div class="leg"><span><i></i>Kabupaten</span><span><i></i>Kota</span><b id="relation"></b><span id="pairs"></span></div>
+</div><div class="cards" id="cards"></div>
+<div class="mapview" id="mapview"><div class="map-left"><div class="map-title"><span id="maptitle">Peta wilayah</span><b id="mapyear"></b></div><svg class="map-svg" viewBox="0 0 520 350" id="map" role="group" aria-label="Peta kabupaten dan kota Riau"></svg><div class="legend"><span id="mapmin">–</span><i class="ramp"></i><span id="mapmax">–</span><span>· Abu-abu: di luar filter / n.a.</span></div></div><div class="ranking"><div class="rank-title"><span id="urutanPeta">Urutan wilayah</span> <span id="rankcount"></span></div><div class="rank-body" id="rankbody"></div></div></div>
+</section>
+<section class="playfoot" aria-label="Pemutar periode">
+<div class="playrow"><div class="actions"><button class="play" id="play" type="button" aria-label="Putar rentang tahun">Putar</button><button class="step" id="prev" title="Tahun sebelumnya" aria-label="Tahun sebelumnya">‹</button><button class="step" id="next" title="Tahun selanjutnya" aria-label="Tahun berikutnya">›</button><span class="yearbadge" id="year" aria-live="polite">2026</span></div>
+<div class="seek"><span id="seekstart">2020</span><input type="range" id="seek" aria-label="Tahun yang ditampilkan" step="1"><span id="seekend">2026</span></div>
+<div class="speed"><select id="speed" aria-label="Kecepatan pemutaran"><option value="1500">0,5×</option><option value="850" selected>1×</option><option value="450">2×</option></select></div></div>
+<div class="range-row"><div class="range-year"><span class="range-caption">Dari</span><select id="start" aria-label="Tahun awal"></select></div><div class="dual"><div class="range-base"><i class="range-fill" id="rangefill"></i></div><input type="range" id="startRange" aria-label="Geser tahun awal" step="1"><input type="range" id="endRange" aria-label="Geser tahun akhir" step="1"></div><div class="range-year"><span class="range-caption">Sampai</span><select id="end" aria-label="Tahun akhir"></select></div><button type="button" class="csv" id="csv" aria-label="Unduh data CSV rentang tahun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg> CSV</button></div>
+<div class="foot-notes"><span id="availability">Tahun tersedia sesuai indikator</span><span>Pilih tahun untuk memperbarui dashboard</span></div></section>
+</main>
+<script>
+/*__GUIDE__*/
+const DATA=/*__PAYLOAD__*/;
+if(DATA.dark){document.body.classList.add("dark");const light={"#3867EF":"#82A6FF","#EF8735":"#FFB574","#05A89B":"#49DCCA","#A05AD7":"#C59AFF"};for(const ms of [...Object.values(DATA.groups),...Object.values(DATA.regions)])for(const m of ms)m.color=light[m.color]||m.color;}
+const el=id=>document.getElementById(id), scope=el("scope"), group=el("group"), mapmetric=el("mapmetric");
+const S={view:"trend",scope:DATA.initial&&DATA.regions[DATA.initial]?DATA.initial:"Provinsi Riau",group:"social",metric:0,min:2020,max:2026,start:2020,end:2026,year:2026,playing:false,timer:null,selected:""};
+const regNames=Object.keys(DATA.regions);
+["Provinsi Riau",...regNames].forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n==="Provinsi Riau"?DATA.aggregate:n;if(!DATA.profile||n!=="Provinsi Riau")scope.append(o)});scope.value=S.scope;el("groupwrap").style.display=S.scope==="Provinsi Riau"?"":"none";
+const getMetrics=()=>S.scope==="Provinsi Riau"?DATA.groups[S.group]:DATA.regions[S.scope];
+const f=(v,d=2)=>v==null||!Number.isFinite(v)?"n/a":new Intl.NumberFormat("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const vAt=(m,y)=>{const q=m.data[String(y)];return Number.isFinite(q)?q:null};
+const seriesYears=m=>Object.keys(m.data).map(Number).filter(y=>vAt(m,y)!=null).sort((a,b)=>a-b);
+const css=k=>getComputedStyle(document.body).getPropertyValue(k).trim();
+function allYears(){
+ const indices=S.view==="scatter"?el("pair").value.split(",").map(Number):[S.metric];
+ const metrics=S.view==="trend"?getMetrics():regNames.flatMap(n=>indices.map(i=>DATA.regions[n][i]));
+ if(S.view==="trend" && (S.scope!=="Provinsi Riau"||DATA.aggregate!=="Provinsi Riau"))return [...new Set(metrics.flatMap(seriesYears))].sort((a,b)=>a-b);
+ return metrics.map(seriesYears).reduce((a,b)=>a.filter(y=>b.includes(y)));
+}
+function yearsReset(reset=true){
+ const ys=allYears(); S.min=Math.max(2020,Math.min(...ys));S.max=Math.max(...ys);
+ if(reset){S.start=S.view==="trend"&&S.scope==="Provinsi Riau"&&S.group==="social"?Math.max(2020,S.min):S.min;S.end=S.max;S.year=S.end;if(S.view==="trend"&&S.scope==="Provinsi Riau"&&DATA.aggregate==="Provinsi Riau"){const complete=Array.from({length:S.end-S.start+1},(_,i)=>S.start+i).filter(y=>getMetrics().every(m=>vAt(m,y)!=null));if(complete.length)S.year=complete.at(-1)}restoreYear(lastYear)}
+ else {S.start=Math.max(S.min,Math.min(S.start,S.max));S.end=Math.max(S.start,Math.min(S.end,S.max));S.year=Math.max(S.start,Math.min(S.end,S.year))}
+ for(const id of ["start","end"]){const s=el(id);s.replaceChildren();for(let y=S.min;y<=S.max;y++){const o=document.createElement("option");o.value=y;o.textContent=y;s.append(o)}}
+ for(const id of ["startRange","endRange"]){el(id).min=S.min;el(id).max=S.max}
+ updateControls();
+}
+function updateControls(){
+ el("start").value=S.start;el("end").value=S.end;el("startRange").value=S.start;el("endRange").value=S.end;
+ const n=Math.max(1,S.max-S.min);el("rangefill").style.left=((S.start-S.min)/n*100)+"%";el("rangefill").style.width=((S.end-S.start)/n*100)+"%";
+ el("seek").min=S.start;el("seek").max=S.end;el("seek").value=S.year;
+ el("seekstart").textContent=S.start;el("seekend").textContent=S.end;el("year").textContent=S.year;
+ document.querySelector(".head h2").textContent="Eksplorasi tahunan · "+S.year;
+ el("prev").disabled=S.year<=S.start;el("next").disabled=S.year>=S.end;
+ el("play").textContent=S.playing?"Jeda":"Putar";el("play").setAttribute("aria-label",S.playing?"Jeda pemutaran":"Putar rentang tahun");
+ el("play").disabled=S.start===S.end;el("availability").textContent=S.playing?"Jeda untuk menerapkan tahun ke dashboard":"Rentang "+S.start+"–"+S.end+(S.view==="trend"?" · sesuai cakupan tiap seri":" · tahun bersama");
+}
+function stop(){S.playing=false;if(S.timer){clearInterval(S.timer);S.timer=null}updateControls()}
+function advance(){if(S.year<S.end){S.year++;draw()}else {stop();transmit()}}
+function play(){if(S.playing){stop();transmit();return}if(S.start===S.end)return;if(S.year>=S.end)S.year=S.start;S.playing=true;draw();S.timer=setInterval(advance,Number(el("speed").value))}
+function changeRange(which,y){stop();if(which==="start"){S.start=Math.min(y,S.end);S.year=Math.max(S.start,S.year)}else{S.end=Math.max(y,S.start);S.year=Math.min(S.end,S.year)}draw()}
+el("play").addEventListener("click",play);el("prev").onclick=()=>{stop();if(S.year>S.start){S.year--;draw()}};el("next").onclick=()=>{stop();advance()};el("seek").oninput=e=>{const y=Number(e.target.value);stop();S.year=y;draw()};el("start").onchange=e=>changeRange("start",Number(e.target.value));el("end").onchange=e=>changeRange("end",Number(e.target.value));el("startRange").oninput=e=>changeRange("start",Number(e.target.value));el("endRange").oninput=e=>changeRange("end",Number(e.target.value));el("speed").onchange=()=>{if(S.playing){clearInterval(S.timer);S.timer=setInterval(advance,Number(el("speed").value))}};
+el("csv").onclick=()=>{
+ const quote=v=>'"'+String(v??"").replaceAll('"','""')+'"';
+ let rows=[["Wilayah","Tahun","Indikator","Nilai","Satuan","Sumber"]];
+ if(S.view==="scatter"){
+  for(let y=S.start;y<=S.end;y++)for(const n of regNames)for(const ix of el("pair").value.split(",")){
+    const m=DATA.regions[n][ix];rows.push([n,y,m.title,vAt(m,y),m.unit,m.source]);
+  }
+ }else if(S.view==="map"){for(let y=S.start;y<=S.end;y++)for(const n of regNames){const m=DATA.regions[n][S.metric];rows.push([n,y,m.title,vAt(m,y),m.unit,m.source]);}}
+ else {for(let y=S.start;y<=S.end;y++)for(const m of getMetrics())if(vAt(m,y)!=null)rows.push([S.scope==="Provinsi Riau"?DATA.aggregate:S.scope,y,m.title,vAt(m,y),m.unit,m.source]);}
+ const blob=new Blob(["\ufeff"+rows.map(row=>row.map(quote).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="riau_"+S.start+"-"+S.end+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+};
+
+const holders=[];
+for(let i=0;i<3;i++){
+ const card=document.createElement("article");card.className="card";
+ card.innerHTML='<div class="cardtitle"><h3></h3><button class="enlarge" type="button" title="Tampilkan grafik penuh" aria-label="Perbesar grafik">Perbesar</button></div><div class="metricline"><div class="metric"></div><div class="delta"></div></div><div class="chartbox"><canvas role="img" tabindex="0"></canvas><div class="tip"></div></div><div class="source"></div>';
+ el("cards").append(card);const obj={card,heading:card.querySelector("h3"),value:card.querySelector(".metric"),delta:card.querySelector(".delta"),box:card.querySelector(".chartbox"),canvas:card.querySelector("canvas"),tip:card.querySelector(".tip"),source:card.querySelector(".source"),m:null,plot:null};holders.push(obj);
+ card.querySelector(".enlarge").addEventListener("click",()=>{const grid=el("cards");const was=card.classList.contains("is-focus");grid.classList.toggle("focused",!was);holders.forEach(h=>{h.card.classList.remove("is-focus");const bt=h.card.querySelector(".enlarge");bt.textContent="Perbesar";bt.setAttribute("aria-pressed","false")});if(!was){card.classList.add("is-focus");const bt=card.querySelector(".enlarge");bt.textContent="Kembali";bt.setAttribute("aria-pressed","true")}requestAnimationFrame(()=>{draw()});});
+ obj.canvas.addEventListener("pointermove",e=>{if(!obj.plot)return;const r=obj.canvas.getBoundingClientRect(),p=obj.plot;if(e.clientX-r.x<p.l-7||e.clientX-r.x>p.r+7){obj.tip.style.display="none";return}let y=Math.round(S.start+(e.clientX-r.x-p.l)/Math.max(1,p.r-p.l)*(S.end-S.start));y=Math.max(S.start,Math.min(S.end,y));const value=vAt(obj.m,y);obj.tip.replaceChildren();const year=document.createElement("div");year.textContent=y;let b=document.createElement("b");b.textContent=value==null?"n/a":f(value,obj.m.precision)+(obj.m.unit==="%"?"%":" "+obj.m.unit);obj.tip.append(year,b);obj.tip.style.display="block";obj.tip.style.left=Math.max(2,Math.min(r.width-110,e.clientX-r.x-40))+"px"});
+ obj.canvas.addEventListener("pointerleave",()=>obj.tip.style.display="none");
+ obj.canvas.addEventListener("click",e=>{if(!obj.plot)return;const r=obj.canvas.getBoundingClientRect(),p=obj.plot;stop();S.year=Math.max(S.start,Math.min(S.end,Math.round(S.start+(e.clientX-r.x-p.l)/Math.max(1,p.r-p.l)*(S.end-S.start))));draw()});
+ obj.canvas.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();stop();S.year=Math.max(S.start,Math.min(S.end,S.year+(e.key==="ArrowLeft"?-1:1)));draw()}});
+}
+function niceStep(range){if(!Number.isFinite(range)||range<=0)return 1;const raw=range/4,pow=Math.pow(10,Math.floor(Math.log10(raw))),q=raw/pow;return (q<=1?1:q<=2?2:q<=2.5?2.5:q<=5?5:10)*pow}
+function chart(h,m){
+ h.m=m;h.card.style.setProperty("--c",m.color);h.heading.textContent=m.title;const activeYear=Math.min(S.year,seriesYears(m).at(-1)),cur=activeYear<S.start?null:vAt(m,activeYear),prev=vAt(m,activeYear-1);h.value.replaceChildren();
+ h.value.textContent=cur==null?"—":f(cur,m.precision);if(cur!=null){const small=document.createElement("small");small.textContent=m.unit==="%"?"%":" "+m.unit;h.value.append(small)}
+ const d=cur!=null&&prev!=null?cur-prev:null;h.delta.className="delta";if(cur!=null&&activeYear!==S.year){h.delta.textContent="Terakhir · "+activeYear}else if(d!=null){
+  const lower=m.title.includes("miskin")||m.title.includes("Pengangguran");const evaluable=lower||m.title.includes("Manusia")||m.title.includes("Pertumbuhan");if(evaluable&&d!==0)h.delta.classList.add((lower?d<0:d>0)?"positive":"negative");
+  h.delta.textContent=(d>0?"+":"")+f(d,m.precision)+(m.unit==="%"?" poin":"")+" vs "+(S.year-1)
+ }else h.delta.textContent=String(S.year);
+ h.source.textContent=m.source+" · "+seriesYears(m)[0]+"–"+seriesYears(m).slice(-1)[0];h.source.title=h.source.textContent;h.canvas.setAttribute("aria-label",m.title+", tahun "+activeYear+": "+(cur==null?"tidak tersedia":f(cur,m.precision)+" "+m.unit)+". Klik grafik atau gunakan panah kiri kanan untuk memilih tahun.");
+ const canvas=h.canvas,rect=h.box.getBoundingClientRect(),w=Math.max(100,rect.width),hh=Math.max(120,rect.height);const dp=Math.min(window.devicePixelRatio||1,2);canvas.width=w*dp;canvas.height=hh*dp;const c=canvas.getContext("2d");c.scale(dp,dp);c.clearRect(0,0,w,hh);
+ const ys=[];for(let y=S.start;y<=S.end;y++)ys.push(y);const values=ys.map(y=>vAt(m,y)).filter(v=>v!=null);const l=46,r=w-16,t=10,b=hh-27;h.plot={l,r};
+ if(!values.length){c.fillStyle=css("--muted");c.font="12px Plex Riau,Segoe UI,Arial";c.textAlign="center";c.fillText("Data tidak tersedia pada rentang ini",w/2,hh/2);return}
+ let lo=Math.min(...values),hi=Math.max(...values);const pad=Math.max((hi-lo)*.10,Math.abs(hi)*.018,.08);let step=niceStep(hi-lo+pad*2),yMin=Math.floor((lo-pad)/step)*step,yMax=Math.ceil((hi+pad)/step)*step;if(yMax===yMin)yMax+=step;
+ const X=y=>S.end===S.start?(l+r)/2:l+(y-S.start)/(S.end-S.start)*(r-l),Y=v=>b-(v-yMin)/(yMax-yMin)*(b-t);
+ c.font="12px Plex Riau,Segoe UI,Arial";c.textAlign="right";c.textBaseline="middle";c.strokeStyle=css("--border");c.fillStyle=css("--muted");c.lineWidth=1;c.setLineDash([3,4]);for(let y=yMin,i=0;y<=yMax+step*.01&&i<12;y+=step,i++){let yy=Y(y);c.beginPath();c.moveTo(l,yy);c.lineTo(r,yy);c.stroke();c.fillText(f(y,Math.abs(step-Math.round(step))<1e-8?0:Math.abs(step*10-Math.round(step*10))<1e-8?1:2),l-6,yy)}c.setLineDash([]);
+ let tx=Math.max(1,Math.ceil((ys.length-1)/Math.max(2,Math.floor((r-l)/43))));c.textAlign="center";c.textBaseline="top";ys.forEach((y,i)=>{if(i===0||i===ys.length-1||(i%tx===0&&r-X(y)>36))c.fillText(y,X(y),b+8)});
+ const segments=limit=>{const segs=[];let seg=[];for(let y=S.start;y<=limit;y++){let v=vAt(m,y);if(v!=null)seg.push([X(y),Y(v)]);else if(seg.length){segs.push(seg);seg=[]}}if(seg.length)segs.push(seg);return segs};
+ // all actual observations, dashed when not inside elapsed playback
+ c.strokeStyle=css("--muted");c.globalAlpha=.36;c.lineWidth=1.6;c.setLineDash([4,4]);for(const s of segments(S.end)){c.beginPath();s.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}c.setLineDash([]);c.globalAlpha=1;
+ for(const s of segments(S.year)){if(s.length===1){c.fillStyle=m.color;c.beginPath();c.arc(...s[0],3,0,Math.PI*2);c.fill();continue}const fill=c.createLinearGradient(0,t,0,b);fill.addColorStop(0,m.color+"44");fill.addColorStop(1,m.color+"06");c.beginPath();c.moveTo(s[0][0],b);s.forEach(([x,y])=>c.lineTo(x,y));c.lineTo(s.at(-1)[0],b);c.closePath();c.fillStyle=fill;c.fill();c.beginPath();s.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=m.color;c.lineWidth=2.8;c.lineJoin="round";c.lineCap="round";c.stroke()}
+ // Visible annual observations; positions are original source points, never interpolated.
+ for(const y of ys){const v=vAt(m,y);if(v==null||y>S.year)continue;c.beginPath();c.arc(X(y),Y(v),2.6,0,Math.PI*2);c.fillStyle=m.color;c.fill();}
+ // selected year marker
+ const activeX=X(activeYear);c.strokeStyle=m.color;c.lineWidth=1;c.globalAlpha=.40;c.setLineDash([2,4]);c.beginPath();c.moveTo(activeX,t);c.lineTo(activeX,b);c.stroke();c.setLineDash([]);c.globalAlpha=1;
+ if(cur!=null){c.fillStyle=css("--bg");c.strokeStyle=m.color;c.lineWidth=2.4;c.beginPath();c.arc(activeX,Y(cur),4.3,0,Math.PI*2);c.fill();c.stroke()}
+}
+const svg=el("map"), NS="http://www.w3.org/2000/svg", nodes={};const all=Object.values(DATA.geo).flat(2);const minx=Math.min(...all.map(p=>p[0])),maxx=Math.max(...all.map(p=>p[0])),miny=Math.min(...all.map(p=>p[1])),maxy=Math.max(...all.map(p=>p[1]));const scale=Math.min(480/(maxx-minx),320/(maxy-miny));const project=p=>[20+(p[0]-minx)*scale+(480-(maxx-minx)*scale)/2,12+(maxy-p[1])*scale];
+for(const n of Object.keys(DATA.geo).filter(n=>!regNames.includes(n))){
+ const shape=document.createElementNS(NS,"path");shape.setAttribute("d",DATA.geo[n].map(r=>r.map((p,i)=>(i?"L":"M")+project(p).map(x=>x.toFixed(2)).join(" ")).join(" ")+"Z").join(" "));shape.setAttribute("fill",DATA.dark?"#34445c":"#e6edf4");shape.setAttribute("stroke",css("--bg"));svg.append(shape)
+}
+for(const n of regNames){const path=document.createElementNS(NS,"path");path.setAttribute("d",DATA.geo[n].map(r=>r.map((p,i)=>(i?"L":"M")+project(p).map(x=>x.toFixed(2)).join(" ")).join(" ")+"Z").join(" "));path.setAttribute("class","region-path");path.setAttribute("tabindex","0");path.setAttribute("role","button");const title=document.createElementNS(NS,"title");path.append(title);svg.append(path);nodes[n]={path,title};const click=()=>{choose(n)};path.addEventListener("click",click);path.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();click()}})}
+for(const n of regNames){if(!DATA.centers[n])continue;const lab=document.createElementNS(NS,"text"),[x,y]=project(DATA.centers[n]);lab.setAttribute("x",x);lab.setAttribute("y",y);lab.setAttribute("text-anchor","middle");lab.setAttribute("class","place-label");lab.textContent=n==="Kepulauan Meranti"?"Kep. Meranti":n;svg.append(lab)}
+function mapColor(r){r=Math.max(0,Math.min(1,r));const a=[217,229,255],b=[36,83,204];return "rgb("+a.map((v,i)=>Math.round(v+(b[i]-v)*r)).join(",")+")"}
+function drawMap(){
+ const allV=regNames.flatMap(n=>Object.values(DATA.regions[n][S.metric].data).filter(v=>v!=null));const mn=Math.min(...allV),mx=Math.max(...allV),span=mx-mn||1;
+ const model=DATA.regions[regNames[0]][S.metric];el("maptitle").textContent=model.title;el("mapyear").textContent=S.year;el("mapmin").textContent=f(mn,model.precision);el("mapmax").textContent=f(mx,model.precision)+(model.unit==="%"?"%":"");
+ const low=S.metric===1;
+ el("urutanPeta").textContent=low?"Terendah dulu":"Tertinggi dulu";
+ const rows=regNames.map(n=>({n,v:vAt(DATA.regions[n][S.metric],S.year)})).sort((a,b)=>low?(a.v??Infinity)-(b.v??Infinity):(b.v??-Infinity)-(a.v??-Infinity));
+ el("rankcount").textContent=rows.filter(x=>x.v!=null).length+"/"+regNames.length+" wilayah";
+ const body=el("rankbody");body.replaceChildren();rows.forEach(({n,v},i)=>{const ratio=v==null?0:(v-mn)/span;const node=nodes[n];node.path.setAttribute("fill",v==null?(DATA.dark?"#42546f":"#e4e8ef"):mapColor(ratio));node.path.classList.toggle("selected",S.selected===n);node.title.textContent=n+" · "+S.year+": "+f(v,model.precision)+(v==null?"":model.unit==="%"?"%":" "+model.unit);node.path.setAttribute("aria-label",node.title.textContent);
+ const row=document.createElement("button");row.className="rank-row"+(n===S.selected?" selected":"");const rank=document.createElement("span");rank.className="index";rank.textContent=v==null?"–":rows.findIndex(o=>o.v===v)+1;const nm=document.createElement("span");nm.className="name";nm.textContent=n;const bar=document.createElement("span");bar.className="bar";const ii=document.createElement("i");ii.style.width=v==null?"0%":Math.max(3,(ratio*100))+"%";ii.style.background=mapColor(ratio);bar.append(ii);const val=document.createElement("span");val.className="number";val.textContent=f(v,model.precision);row.append(rank,nm,bar,val);row.onclick=()=>{choose(n)};body.append(row)
+ })
+}
+function draw(){updateControls();if(S.view==="trend"){const m=getMetrics();holders.forEach((h,i)=>chart(h,m[i]))}else if(S.view==="map")drawMap();else drawScatter()}
+let ro=new ResizeObserver(()=>{if(S.view==="trend"){const m=getMetrics();holders.forEach((h,i)=>{if(h.box.clientWidth>0)chart(h,m[i])})}});holders.forEach(h=>ro.observe(h.box));
+const cfg=DATA.state;
+S.metric=cfg.metric??0;
+S.group=DATA.aggregate==="Provinsi Riau"?(cfg.group||"social"):"social";
+S.selected=regNames.includes(S.scope)?S.scope:"";
+group.value=S.group;mapmetric.value=S.metric;
+el("speed").value=cfg.speed||"850";
+let lastYear=DATA.initialYear;
+function transmit(event){
+ const value={pair:el("pair").value,scope:S.scope,group:S.group,metric:S.metric,view:S.view,year:S.year,start:S.start,end:S.end,speed:el("speed").value};
+ if(event==="view" && lastYear==null)value.year=null;
+ lastYear=value.year;
+ parent.postMessage({type:"riau",value},"*");
+}
+function choose(n){
+ stop(); S.selected=n;S.scope=n;scope.value=n;draw();transmit();
+}
+function syncScope(){
+ el("groupwrap").style.display=S.view==="trend"&&S.scope==="Provinsi Riau"&&DATA.aggregate==="Provinsi Riau"?"":"none";
+}
+function restoreYear(y){
+ if(y==null)return;
+ y=Math.max(S.min,Math.min(S.max,y));
+ S.start=Math.min(S.start,y);S.end=Math.max(S.end,y);S.year=y;
+}
+function selectView(mode){
+ stop();S.view=mode;
+ for(const [id,v] of [["trendTab","trend"],["mapTab","map"],["plotTab","scatter"]]){
+   el(id).classList.toggle("on",mode===v);el(id).setAttribute("aria-pressed",String(mode===v));
+ }
+ document.querySelectorAll(".trendonly").forEach(x=>x.style.display=mode==="trend"?"":"none");
+ document.querySelectorAll(".maponly").forEach(x=>x.style.display=mode==="map"?"block":"none");
+ el("cards").style.display=mode==="trend"?"grid":"none";
+ el("mapview").style.display=mode==="map"?"grid":"none";
+ el("scatter").hidden=mode!=="scatter";
+ el("pairwrap").hidden=mode!=="scatter";
+ syncScope();yearsReset();draw();
+}
+function node(holder,cls,txt){
+ const x=document.createElement("div");x.className=cls;x.textContent=txt;holder.append(x);return x;
+}
+const short=["IPM","Kemiskinan (%)","PDRB/kapita (juta Rp)"];
+const dots={};
+for(const n of regNames){
+ const b=document.createElement("button");b.className="dot "+(DATA.types[n]==="Kota"?"city":"");
+ b.onclick=()=>choose(n);
+ b.onfocus=b.onpointerenter=()=>{el("readout").textContent=b.title};
+ b.onblur=b.onpointerleave=()=>{el("readout").textContent=el("readout").dataset.summary};
+ el("dots").append(b);dots[n]=b;
+}
+function drawScatter(){
+ const [ix,iy]=el("pair").value.split(",").map(Number);
+ const grid=el("axes");grid.replaceChildren();
+ const limits=i=>{
+   const vals=regNames.flatMap(n=>Object.values(DATA.regions[n][i].data)).filter(Number.isFinite);
+   const min=Math.min(...vals), max=Math.max(...vals), d=(max-min)*.1||1;
+   return [Math.max(0,Math.floor(min-d)),Math.ceil(max+d)];
+ };
+ const [x0,x1]=limits(ix), [y0,y1]=limits(iy);
+ el("xlab").textContent=short[ix];el("ylab").textContent=short[iy];el("scatterYear").textContent=S.year;
+ for(let i=0;i<=4;i++){
+   const a=node(grid,"xmark",f(x0+(x1-x0)*i/4,1));a.style.left=i*25+"%";
+   const b=node(grid,"ymark",f(y0+(y1-y0)*i/4,1));b.style.bottom=i*25+"%";
+ }
+ const rows=[];
+ for(const n of regNames){
+   const ms=DATA.regions[n], x=vAt(ms[ix],S.year),y=vAt(ms[iy],S.year),d=dots[n];
+   d.hidden=x==null||y==null;if(d.hidden)continue;
+   d.style.left=(x-x0)*100/(x1-x0)+"%";d.style.bottom=(y-y0)*100/(y1-y0)+"%";
+   d.classList.toggle("picked",n===S.selected);
+   d.title=n+" · "+short[ix]+" "+f(x,ms[ix].precision)+" · "+short[iy]+" "+f(y,ms[iy].precision);
+   d.setAttribute("aria-label",d.title);
+   rows.push({n,x,y});
+ }
+ const avg=k=>rows.reduce((s,p)=>s+p[k],0)/rows.length;
+ const ax=avg("x"),ay=avg("y"),sum=fn=>rows.reduce((s,p)=>s+fn(p),0);
+ const denom=Math.sqrt(sum(p=>(p.x-ax)**2)*sum(p=>(p.y-ay)**2));
+ const r=rows.length>=3&&denom?sum(p=>(p.x-ax)*(p.y-ay))/denom:null;
+ el("relation").sample={r,rows};
+ el("relation").textContent=r==null?(rows.length<3?"Minimal 3 wilayah":"Nilai konstan"):"Pearson r = "+f(r,3);
+ el("pairs").textContent=rows.length+" dari "+regNames.length+" wilayah";
+ el("emptyplot").hidden=rows.length>0;
+ const detail=el("readout");
+ detail.textContent=detail.dataset.summary=rows.some(p=>p.n===S.selected)?dots[S.selected].title:"Pilih titik untuk menyorot wilayah";
+}
+el("pair").value=cfg.pair||"0,1";
+el("pair").onchange=()=>{stop();yearsReset();draw();transmit()};
+el("trendTab").onclick=()=>{if(S.playing)lastYear=S.year;selectView("trend");transmit("view")};
+el("mapTab").onclick=()=>{if(S.playing)lastYear=S.year;selectView("map");transmit("view")};
+el("plotTab").onclick=()=>{if(S.playing)lastYear=S.year;selectView("scatter");transmit("view")};
+scope.onchange=()=>{stop();S.scope=scope.value;S.selected=regNames.includes(S.scope)?S.scope:"";syncScope();yearsReset();draw();transmit()};
+group.onchange=()=>{stop();S.group=group.value;yearsReset();draw();transmit()};
+mapmetric.onchange=()=>{stop();S.metric=+mapmetric.value;yearsReset();draw();transmit()};
+for(const id of ["prev","next"])el(id).addEventListener("click",transmit);
+for(const id of ["seek","startRange","endRange","start","end"])el(id).addEventListener("change",transmit);
+holders.forEach(h=>{
+ h.canvas.addEventListener("click",transmit);
+ h.canvas.addEventListener("keyup",e=>{if(["ArrowLeft","ArrowRight"].includes(e.key))transmit()});
+});
+selectView(cfg.view||"trend");
+if(cfg.start!=null && cfg.end!=null && cfg.start<=S.year && cfg.end>=S.year && cfg.start<=S.max && cfg.end>=S.min){
+ S.start=Math.max(S.min,cfg.start);S.end=Math.min(S.max,cfg.end);draw()
+}
+document.fonts.ready.then(draw);
+function infoButton(zone,head,title,fn,before){
+ zone.classList.add("ri-zone");
+ const toggle=riauHelp.button(title,()=>{if(S.playing)stop();return {dark:DATA.dark,...fn()}});
+ head.insertBefore(toggle,before||null);
+ return toggle
+}
+function labelVal(m,v){return m.unit==="juta Rp"?"Rp"+f(v,m.precision)+" juta":f(v,m.precision)+(m.unit==="%"?"%":m.unit==="indeks"?"":" "+m.unit)}
+holders.forEach((h,i)=>{
+ const b=infoButton(h.card,h.card.querySelector(".cardtitle"),"tren",()=>{
+  const m=getMetrics()[i],meta=S.scope==="Provinsi Riau"?m:DATA.regionalHelp[i],who=S.scope==="Provinsi Riau"?DATA.aggregate:S.scope;
+  const year=Math.min(S.year,seriesYears(m).at(-1)),v=vAt(m,year),old=vAt(m,year-1);
+  const unit=m.unit==="%"?" poin persentase":m.unit==="indeks"?" poin":" "+m.unit;
+  const valid=Number.isFinite(year)&&year>=S.start&&v!=null;
+  let summary=!valid?"Belum ada nilai dalam rentang pilihan.":(who.startsWith("Median")?who+" untuk "+m.title+" pada "+year+" sebesar "+labelVal(m,v):m.unit==="indeks"?"IPM "+who+" pada "+year+" mencapai "+f(v,m.precision):"Pada "+year+", "+(m.title.includes("miskin")?"persentase penduduk miskin":m.title.includes("Pengangguran")?"tingkat pengangguran terbuka":m.title.includes("PDRB")?m.title:m.title.toLowerCase())+" di "+who+" sebesar "+labelVal(m,v))+".";
+  if(valid&&old!=null&&year>S.start)summary+=" Dibanding "+(year-1)+", nilainya "+(v===old?"tetap":(v>old?"naik ":"turun ")+f(Math.abs(v-old),m.precision)+unit)+".";
+  const period=m.title.includes("miskin")?"Maret · ":m.title.includes("Pengangguran")?"Agustus · ":"";
+  return {title:m.title+" · "+period+(valid?year:S.year),summary,meaning:valid?m.meaning[year]:"Jangan membaca nilai yang kosong sebagai nol. Coba rentang tahun lain.",read:(valid&&year!==S.year?"Seri ini berhenti pada "+year+". ":"")+"Garis berwarna menunjukkan tren sampai tahun pilihan. Titik mewakili pengamatan tahunan.",use:meta.usage,note:meta.note,source:m.source,links:meta.refs[year]}
+ },h.card.querySelector(".enlarge"));
+ b.setAttribute("aria-label","Panduan grafik tren "+(i+1));
+});
+infoButton(el("mapview"),document.querySelector(".map-title"),"peta waktu",()=>{
+ const m=DATA.regions[regNames[0]][S.metric],meta=DATA.regionalHelp[S.metric];
+ const rows=regNames.map(n=>[n,vAt(DATA.regions[n][S.metric],S.year)]).filter(p=>p[1]!=null).sort((a,b)=>a[1]-b[1]);
+ const a=rows[0],z=rows.at(-1);
+ const focus=rows.find(q=>q[0]===S.selected),pick=focus||z;
+ let meaning="Tidak ada angka untuk dibandingkan.";
+ if(pick){
+  const [n,v]=pick,low=S.metric===1,prior=rows.filter(row=>low?row[1]<v:row[1]>v).length;
+  const unit=[" poin IPM"," poin persentase"," juta rupiah"][S.metric];
+  meaning=focus?n+" berada di urutan ke-"+(prior+1)+" dari "+rows.length+" wilayah. Ada "+prior+" wilayah dengan nilai lebih "+(low?"rendah. ":"tinggi. "):"Selisih nilai tertinggi dan terendah mencapai "+f(z[1]-a[1],2)+unit+". ";
+  if(S.metric===0)meaning+=n+" masuk kategori IPM "+riauHelp.kategori(v)+" dengan skor "+f(v,2)+".";
+  else if(S.metric===1)meaning+="Di "+n+", sekitar "+Math.round(v*10)+" dari 1.000 penduduk memiliki pengeluaran per kapita di bawah garis kemiskinan.";
+  else meaning+="Di "+n+", nilai tambah ekonomi per penduduk sekitar "+labelVal(m,v)+" selama setahun. Penghasilan tiap orang bisa sangat berbeda.";
+ }
+ return {title:m.title+" · "+S.year,meaning,summary:a?"Di antara "+rows.length+" wilayah, nilai terendah tercatat di "+a[0]+" ("+labelVal(m,a[1])+") dan tertinggi di "+z[0]+" ("+labelVal(m,z[1])+").":"Belum ada data.",read:"Warna memakai satu skala untuk semua tahun dalam kelompok wilayah yang tampil. "+(S.metric===1?"Peringkat kemiskinan dimulai dari angka terendah.":"Peringkat dimulai dari angka tertinggi."),use:meta.usage,note:meta.note,source:m.source,links:meta.refs[S.year]}
+});
+infoButton(el("scatter"),document.querySelector(".relhead"),"hubungan",()=>{
+ const [ix,iy]=el("pair").value.split(",").map(Number),ms=DATA.regions[regNames[0]],r=el("relation").textContent;
+ const {r:val,rows}=el("relation").sample,terms=["IPM","persentase penduduk miskin","PDRB per kapita"];
+ let meaning=rows.length<3?"Kurang dari tiga pasangan data. Bandingkan nilai setiap wilayah secara langsung.":"Salah satu indikator sama di semua wilayah, sehingga korelasi tidak terdefinisi.";
+ if(Number.isFinite(val)){
+  meaning=Math.abs(val)<.2?"Tidak tampak kecenderungan linear yang jelas. Pola lain masih mungkin ada.":"Wilayah dengan "+terms[ix]+" lebih tinggi cenderung memiliki "+terms[iy]+" lebih "+(val<0?"rendah.":"tinggi.");
+  const example=rows.find(p=>p.n===S.selected)||rows.reduce((a,b)=>b.x>a.x?b:a);
+  meaning+=" Di "+example.n+", "+terms[ix]+" tercatat "+labelVal(ms[ix],example.x)+" dan "+terms[iy]+" "+labelVal(ms[iy],example.y)+". Koefisien ini menunjukkan arah dan kekuatan hubungan, bukan persentase perubahan.";
+ }
+ return {title:"Hubungan · "+S.year,summary:r+" · "+el("pairs").textContent+".",meaning,read:"Setiap titik mewakili satu wilayah. Sumbu X menunjukkan "+ms[ix].title+" dan sumbu Y menunjukkan "+ms[iy].title+".",use:"Menemukan pola hubungan dan wilayah yang berbeda dari pola umum.",note:"Korelasi bukan bukti sebab-akibat. Satu wilayah ekstrem dapat memengaruhi hasil.",source:ms[ix].source+" · "+ms[iy].source,links:[ix,iy].flatMap(i=>DATA.regionalHelp[i].refs[S.year])}
+});
+
+</script></body></html>

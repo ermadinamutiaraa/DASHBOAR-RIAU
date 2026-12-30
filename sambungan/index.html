@@ -1,0 +1,33 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><style>*{margin:0;border:0}iframe{display:block;width:100%;height:100vh}</style></head><body>
+<iframe title="Tren dan peta tahunan" id="panel"></iframe>
+<script>
+const panel=document.getElementById('panel');
+const send=(type,body={})=>parent.postMessage({isStreamlitMessage:true,type:'streamlit:'+type,...body},'*');
+let current=null,baseHeight=485,pending=null,waiting=false;
+function refresh(){
+ const dialog=panel.contentDocument?.querySelector("dialog.ri-sheet[open]");
+ if(dialog){
+  if(!waiting)dialog.addEventListener('close',()=>{waiting=false;refresh()},{once:true});
+  waiting=true;
+  return;
+ }
+ if(current!==pending){current=pending;panel.srcdoc=current}
+}
+function resizePanel(){
+ const width=innerWidth;
+ send('setFrameHeight',{height:width<=500?690:width<=850?585:baseHeight});
+}
+addEventListener('resize',resizePanel);
+addEventListener('message',e=>{
+ const msg=e.data;
+ if(e.source===parent && msg?.type==='streamlit:render'){
+  const a=msg.args;
+  pending=a.content;refresh();
+  baseHeight=a.height;resizePanel();
+ }
+ if(e.source===panel.contentWindow && msg?.type==='riau'){
+  send('setComponentValue',{value:msg.value,dataType:'json'});
+ }
+});
+send('componentReady',{apiVersion:1});
+</script></body></html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sawit rakyat Riau</title>
+<style>
+@font-face{font-family:Plex;src:url(/app/static/fonts/Plex-Regular.woff)}
+@font-face{font-family:Plex;font-weight:700;src:url(/app/static/fonts/Plex-Bold.woff)}
+*{box-sizing:border-box}
+body{--page:#fff;--sea:#edf7fb;--ink:#143654;--soft:#506883;--line:#d9e8ed;--accent:#006d5c;--track:#e6f2f1;--other:#d2dce2;--tint:#e1f6f0;--bar:#12a58a;color:var(--ink);margin:0;font:13px/1.3 Plex,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body.dark{--page:#12283d;--sea:#102336;--ink:#eff9fa;--soft:#acc6dd;--line:#2a4358;--accent:#66e3c9;--tint:#123f45;--track:#274156;--other:#385064;--bar:#39c7ad}
+main{padding:2px 1px;display:grid;gap:18px;grid-template-columns:minmax(0,1.3fr) minmax(310px,1fr)}
+.map{border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;background:var(--sea);min-width:0;justify-content:space-between}
+svg{display:block;max-height:374px;width:100%;height:clamp(292px,32vw,374px);flex:1 0 auto;min-height:250px}
+text{font:700 10px Plex,sans-serif;fill:#11334a;text-anchor:middle;paint-order:stroke;stroke:#f4fbfa;stroke-width:2.45;stroke-linejoin:round}
+.water{fill:var(--soft);stroke:none;font:italic 11px Georgia,serif;letter-spacing:1px}
+.region{stroke:var(--page);stroke-width:1.25;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+[role=button],button,text[data-can]{cursor:pointer;touch-action:manipulation}
+.region:focus-visible,.row:focus-visible{outline:2px solid #2788f2;outline-offset:1px}
+.region.sel,.region.hot{stroke:#fbab28;stroke-width:3}
+text.sel,text.hot{stroke:#ffe4a0;stroke-width:3.5}
+.key{padding:5px 15px 11px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--soft);font-size:12px}
+.key i{height:8px;flex:1;max-width:156px;border-radius:3px;background:linear-gradient(90deg,#d6f5dd,#82dbad,#23b795,#008373,#004747)}
+.key em{background:var(--other);width:10px;height:10px;border-radius:2px}
+#detail{background:var(--page);border-top:1px solid var(--line);padding:11px 14px;line-height:1.44}
+#detail b{display:block;font-size:15px;color:var(--accent)}
+#detail span{font-size:12.5px;color:var(--soft)}
+.list{display:flex;flex-direction:column;gap:2px;min-width:0}
+.head,.row{display:grid;grid-template-columns:19px minmax(120px,1.6fr) minmax(24px,1fr) 68px;align-items:center;gap:7px;padding:0 7px;text-align:left}
+.row{color:var(--ink);font:inherit;border:0;border-radius:6px;min-height:27px;flex:1;background:none;width:100%}
+.row span:first-child,.head{color:var(--soft);font-size:12px}
+.row span:first-child{text-align:center}
+.row strong,.head span:last-child{text-align:right}
+.row i{background:var(--track);border-radius:2px;height:7px}
+.row i:before{display:block;content:"";background:var(--bar);height:100%;width:var(--w);border-radius:2px}
+.row.hot,.row.sel{background:var(--tint);color:var(--accent);font-weight:700}
+.row.sel{box-shadow:inset 3px 0 #e99a13}
+.head{padding:4px 7px 7px;border-bottom:1px solid var(--line);font-weight:700}
+.head span:nth-child(2){grid-column:2/4}
+#sum{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:9px 7px 2px;color:var(--soft)}
+#sum strong{color:var(--ink)}
+@media(max-width:680px){main{grid-template-columns:100%;gap:12px}svg{height:clamp(205px,79vw,370px);min-height:0;flex:none}.row{min-height:32px}.head,.row{gap:4px;grid-template-columns:17px minmax(99px,1.7fr) minmax(14px,1fr) 59px;padding-left:3px;padding-right:3px}.key{font-size:11px;gap:5px;padding:5px 7px 9px}.list{font-size:12px}}
+</style></head>
+<body>
+<main>
+<section class="map">
+<svg viewBox="26 0 344 278" aria-label="Peta sawit rakyat di Riau">
+<text x="53" y="24" class="water">U</text><path d="M53 28 L48 46 53 42 58 46Z" fill="var(--soft)"/>
+<text class="water" x="272" y="54" transform="rotate(25 272 54)">Selat Malaka</text>
+<g id="areas"></g><g id="labels"></g>
+</svg>
+<div class="key"><span>0</span><i></i><span id="max"></span><em hidden></em><span id="filter"></span></div>
+<div id="detail" aria-live="polite"><b></b><span></span></div>
+</section>
+<section class="list">
+<div class="head"><span>#</span><span>Kabupaten / kota</span><span id="unit"></span></div>
+<div id="sum"></div>
+</section>
+</main>
+<script>
+const send=(type,body={})=>parent.postMessage({isStreamlitMessage:true,type:'streamlit:'+type,...body},'*');
+const $=s=>document.querySelector(s),fmt=x=>x.toLocaleString('id-ID'),pct=x=>x.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+const svg=(tag,attr)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attr)e.setAttribute(k,attr[k]);return e};
+const project=([lon,lat])=>[202+(lon-101.92)*70,139-(lat-.713)*70];
+const labels={'Kuantan Singingi':[144,245],'Indragiri Hulu':[229,251],'Indragiri Hilir':[308,221],'Rokan Hilir':[101,49],'Rokan Hulu':[90,118],'Pekanbaru':[124,144],'Bengkalis':[181,88],'Dumai':[167,46],'Pelalawan':[220,192],'Kampar':[136,179],'Siak':[213,126],'Kepulauan Meranti':[304,113,'Kep. Meranti']};
+function color(f){
+ const ramp=[[214,245,221],[130,219,173],[35,183,149],[0,131,115],[0,71,71]];
+ let pos=f*4,i=Math.min(3,Math.floor(pos));
+ return 'rgb('+ramp[i].map((v,k)=>Math.round(v+(pos-i)*(ramp[i+1][k]-v))).join(',')+')'
+}
+function render(a){
+ document.body.classList.toggle('dark',a.dark);
+ const m=a.metric,unit=m==='prod'?'ton':'ha',rows=a.items,byName=new Map(rows.map(r=>[r.nama,r]));
+ const start=byName.get(a.active)||rows[0],nodes=new Map();
+ $('#areas').replaceChildren();$('#labels').replaceChildren();document.querySelectorAll('.row').forEach(b=>b.remove());
+ $('#max').textContent=fmt(a.maximum)+' '+unit;$('#unit').textContent=unit==='ha'?'Luas (ha)':'Ton';
+ $('.key em').hidden=rows.length===12;$('#filter').textContent=rows.length===12?'':'Di luar filter';
+ $('#sum').innerHTML='<span>Jumlah '+rows.length+' wilayah</span><strong>'+fmt(a.subtotal)+' '+unit+'</strong>';
+ function show(r){
+  for(const [n,els] of nodes)for(const el of els)el.classList.toggle('hot',r.nama===n);
+  $('#detail b').textContent=r.nama+' · '+fmt(r[m])+' '+unit;
+  $('#detail span').textContent=pct(100*r[m]/a.total)+' dari jumlah 12 wilayah · '+(m==='prod'?'Luas '+fmt(r.luas)+'\u00a0ha':'Produksi '+fmt(r.prod)+'\u00a0ton');
+ }
+ function bind(e,r){
+  const active=a.active===r.nama;
+  e.classList.toggle('sel',active);
+  if(e.tagName.toLowerCase()!=='text'){
+    e.setAttribute('aria-pressed',active);e.setAttribute('aria-label',r.nama+', '+fmt(r[m])+' '+unit);
+  }
+  e.onpointerenter=e.onfocus=()=>show(r);
+  e.onpointerleave=e.onblur=()=>show(start);
+  e.onclick=()=>send('setComponentValue',{value:{nama:r.nama,id:Date.now()},dataType:'json'});
+ }
+ for(const [n,rings] of Object.entries(a.geo)){
+  const r=byName.get(n),d=rings.map(ring=>'M'+ring.map(p=>project(p).map(v=>v.toFixed(2)).join(',')).join('L')+'Z').join(' ');
+  const path=svg('path',{d,'class':'region',fill:r?color(r[m]/a.maximum):'var(--other)'});
+  $('#areas').append(path);
+  if(!r)continue;
+  path.setAttribute('role','button');path.setAttribute('tabindex','0');
+  path.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();path.onclick()}};
+  const [cx,cy]=project(a.centers[n]),[x,y,short]=labels[n];
+  if(Math.hypot(cx-x,cy-y)>15){
+   $('#labels').append(svg('line',{x1:x,y1:y-2,x2:cx,y2:cy,stroke:'#496b79','stroke-width':.75,'pointer-events':'none'}),svg('circle',{cx,cy,r:1.55,fill:'#284457',stroke:'white','stroke-width':.6,'pointer-events':'none'}));
+  }
+  const text=svg('text',{x,y,'data-can':'yes','aria-hidden':true});text.textContent=short||n;
+  $('#labels').append(text);nodes.set(n,[path,text]);bind(text,r);bind(path,r);
+ }
+ rows.forEach((r,i)=>{
+  const b=document.createElement('button');b.className='row';b.style.setProperty('--w',(100*r[m]/rows[0][m])+'%');
+  b.innerHTML='<span>'+(i+1)+'</span><span></span><i></i><strong>'+fmt(r[m])+'</strong>';
+  b.children[1].textContent=r.nama;
+  $('#sum').before(b);nodes.get(r.nama).push(b);bind(b,r);
+ });
+ if(rows.length<5)$('.list').style.alignSelf='start';else $('.list').style.alignSelf='';
+ show(start);resize()
+}
+let height=0;
+function resize(){let h=Math.ceil($('main').getBoundingClientRect().height)+3;if(h!==height){height=h;send('setFrameHeight',{height:h})}}
+new ResizeObserver(resize).observe($('main'));
+addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='streamlit:render')render(e.data.args)});
+send('componentReady',{apiVersion:1});
+</script></body></html>

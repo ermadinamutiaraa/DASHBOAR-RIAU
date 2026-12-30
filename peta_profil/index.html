@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peta kabupaten dan kota di Riau</title>
+<style>
+@font-face{font-family:Plex;src:url(/app/static/fonts/Plex-Regular.woff)}
+@font-face{font-family:Plex;font-weight:700;src:url(/app/static/fonts/Plex-Bold.woff)}
+*{box-sizing:border-box}
+body{margin:0;--sea:#eff9fe;--grid:#deeff6;--ink:#173855;--muted:#446887;--land:#b1dcd9;--coast:#fff;--halo:#edf8fb;--base:#fff;--line:#d5e4ef;--active:#2063d7;--hot:#48bdb7;font:12px Plex,sans-serif;color:var(--ink)}
+body.dark{--sea:#122b3f;--grid:#19374b;--ink:#e0f3fa;--muted:#acceea;--land:#2c676f;--coast:#a1c5d2;--halo:#173449;--base:#122639;--line:#38536a;--hot:#107c80;--active:#235cdf}
+main{border:1px solid var(--line);border-radius:10px;overflow:hidden;display:grid;grid-template-rows:1fr 41px;background:var(--sea);height:316px}
+section{min-height:0;position:relative;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:35px 35px;background-position:center}
+svg{width:100%;height:100%;display:block}
+g[role]{cursor:pointer;outline:none;touch-action:manipulation}
+.land{fill:var(--land);stroke:var(--coast);stroke-width:1.05;stroke-linejoin:round;transition:fill .16s}
+g[role]:is(:hover,:focus-visible) .land{fill:var(--hot);stroke:var(--ink)}
+g[aria-pressed=true] .land{fill:var(--active);stroke:#1349ac;stroke-width:1.3}
+text{font:700 10.9px Plex,sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--halo);stroke-linejoin:round;stroke-width:2.4;cursor:inherit}
+text.selected{fill:#fff;stroke:#164997;stroke-width:3.5}
+text[data-area]{cursor:pointer}text[data-area]:hover{text-decoration:underline}
+#sea{font:italic 12px Georgia,serif;letter-spacing:1.3px;fill:var(--muted);pointer-events:none}
+footer{border-top:1px solid var(--line);background:var(--base);padding:0 12px;display:flex;align-items:center;gap:6px;line-height:1.15}
+#caption{display:flex;flex-wrap:wrap;gap:1px 6px;align-items:baseline;margin-right:auto}
+#capital,#tip{font-size:11px;color:var(--muted)}
+#tip{white-space:nowrap}
+footer:before{content:"";width:8px;height:8px;background:#2a6bef;border-radius:50%;flex:none}
+</style>
+<main>
+<section>
+<svg viewBox="0 0 380 276" aria-label="Lokasi 12 kabupaten dan kota di Riau">
+<g transform="translate(-10,0)">
+<g transform="translate(36,26)"><text y="-7">U</text><path d="M0 0L-6 21 0 16 6 21Z" fill="var(--muted)"/><path d="M0 0V16L6 21Z" fill="#82bbcd"/></g>
+<text id="sea" x="270" y="56" transform="rotate(25 270 56)">Selat Malaka</text>
+<g id="districts"></g>
+</g>
+</svg>
+</section>
+<footer><span id="caption" aria-live="polite"><b id="name"></b><span id="capital"></span></span><span id="tip">Klik untuk pindah</span></footer>
+</main>
+<script>
+const send=(type,body={})=>parent.postMessage({isStreamlitMessage:true,type:'streamlit:'+type,...body},'*');
+const el=(tag,attr)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const k in attr)e.setAttribute(k,attr[k]);return e};
+const view=document.querySelector('#districts');
+const project=([lon,lat])=>[202+(lon-101.92)*70,139-(lat-.713)*70];
+const labels={
+ 'Kuantan Singingi':[151,240,'Kuansing'],'Indragiri Hulu':[226,243,'Inhu'],'Indragiri Hilir':[295,220,'Inhil'],
+ 'Rokan Hilir':[96,56,'Rohil'],'Rokan Hulu':[87,115,'Rokan Hulu'],'Pekanbaru':[142,139],
+ 'Bengkalis':[181,84],'Dumai':[169,54],'Pelalawan':[220,197],
+ 'Kampar':[136,179],'Siak':[213,126],'Kepulauan Meranti':[299,123,'Kep. Meranti']
+};
+function render(a){
+ document.body.classList.toggle('dark',a.dark);
+ document.querySelector('main').style.height=a.tinggi+'px';
+ function show(n){
+   document.querySelector('#name').textContent=n;
+   document.querySelector('#capital').textContent=a.capitals[n]===n?"":"· "+a.capitals[n];
+   document.querySelector('#tip').textContent=n===a.nama?'Klik untuk pindah':'Buka profil →';
+ }
+ view.replaceChildren();
+ const guides=[],titles=[];
+ const names=Object.keys(a.geo).sort((x,y)=>(x===a.nama)-(y===a.nama));
+ for(const n of names){
+   const active=n===a.nama;
+   const d=a.geo[n].map(r=>'M'+r.map(p=>project(p).map(v=>v.toFixed(2)).join(',')).join('L')+'Z').join(' ');
+   const g=el('g',{role:'button',tabindex:0,'aria-label':n,'aria-pressed':active});
+   g.append(el('path',{d,class:'land'}));
+   const [cx,cy]=project(a.centers[n]),[x,y,short]=labels[n]||[cx,cy];
+   guides.push(el('line',{x1:x,y1:y-3,x2:cx,y2:cy,stroke:active?'#e6a122':'var(--muted)','stroke-width':active?1.4:.8,opacity:active?1:.68,'pointer-events':'none'}));
+   if(!active)guides.push(el('circle',{cx,cy,r:1.65,fill:'var(--ink)','pointer-events':'none'}));
+   if(active){
+     guides.push(el('circle',{cx,cy,r:8,'pointer-events':'none',fill:'#fff',opacity:.34}));
+     guides.push(el('circle',{cx,cy,r:4,'pointer-events':'none',fill:'#ffbd36',stroke:'white','stroke-width':1.7}));
+   }
+   const t=el('text',{x,y,'data-area':n,'aria-hidden':true,class:active?'selected':''});t.textContent=short||n;titles.push(t);
+   const open=()=>{if(!active)send('setComponentValue',{value:{nama:n,id:Date.now()},dataType:'json'})};
+   t.onclick=g.onclick=open;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
+   t.onpointerenter=g.onpointerenter=g.onfocus=()=>show(n);
+   t.onpointerleave=g.onpointerleave=g.onblur=()=>show(a.nama);
+   view.append(g);
+ }
+ view.append(...guides,...titles);
+ show(a.nama);
+}
+addEventListener('message',e=>{
+ if(e.source===parent && e.data?.type==='streamlit:render'){
+   const a=e.data.args; render(a);send('setFrameHeight',{height:a.tinggi});
+ }
+});
+send('componentReady',{apiVersion:1});
+</script></html>
